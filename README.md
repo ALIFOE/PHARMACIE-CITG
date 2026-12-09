@@ -152,6 +152,4 @@ Il faut ensuite remplacer l'ancien QR code par le nouveau.
 |---|---|
 | `creer_formulaire.gs` | Ancien script Apps Script autonome : formulaires créés séparément, formules décalées ligne à ligne, validation des nouveaux médicaments par case à cocher. **Remplacé par Code.gs.** |
 | `build_google_sheet.py` → `Gestion_Medicaments_COMPASSION_GoogleSheets.xlsx` | Classeur à importer dans Google Sheets. Inutile maintenant, car `installer` crée tout. |
-| `build_excel.py` → `Gestion_Medicaments_COMPASSION.xlsx` (+ `mot_de_passe_admin.txt`) | Toute première version, 100 % Excel hors ligne, protégée par mot de passe. |
-#   P H A R M A C I E - C I T G  
- 
+| `build_excel.py` → `Gestion_Medicaments_COMPASSION.xlsx` | Toute première version, 100 % Excel hors ligne, protégée par mot de passe. Le script écrit aussi le mot de passe dans `mot_de_passe_admin.txt` : ce fichier est exclu du dépôt (`.gitignore`) et ne doit être remis qu'au responsable du stock. |
