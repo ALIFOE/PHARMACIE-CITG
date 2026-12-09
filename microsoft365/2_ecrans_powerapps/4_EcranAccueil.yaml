@@ -1,0 +1,102 @@
+Screens:
+  EcranAccueil:
+    Properties:
+      Fill: =RGBA(244, 246, 245, 1)
+      OnVisible: |-
+        =Set(varAdmin, !IsBlank(LookUp(Administrateurs, 'E-mail' = User().Email)))
+    Children:
+      - rectAccBandeau:
+          Control: Rectangle
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =90
+            Fill: =RGBA(31, 122, 77, 1)
+      - lblAccTitre:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =15
+            Width: =Parent.Width - 40
+            Height: =60
+            Text: ="💊 Pharmacie COMPASSION"
+            Color: =Color.White
+            Size: =20
+            FontWeight: =FontWeight.Bold
+      - lblAccBonjour:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =120
+            Width: =Parent.Width - 40
+            Height: =50
+            Text: ="Bonjour " & User().FullName
+            Size: =20
+            FontWeight: =FontWeight.Semibold
+            Color: =RGBA(31, 122, 77, 1)
+      - lblAccQuestion:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =170
+            Width: =Parent.Width - 40
+            Height: =40
+            Text: ="Que voulez-vous faire ?"
+            Size: =15
+            Color: =RGBA(96, 96, 96, 1)
+      - btnAccDemander:
+          Control: Classic/Button
+          Properties:
+            X: =20
+            Y: =230
+            Width: =Parent.Width - 40
+            Height: =90
+            Text: ="📋  Demander un médicament"
+            OnSelect: =Navigate(EcranDemande, ScreenTransition.Cover)
+            Fill: =RGBA(31, 122, 77, 1)
+            Color: =Color.White
+            Size: =19
+            FontWeight: =FontWeight.Bold
+      - btnAccReception:
+          Control: Classic/Button
+          Properties:
+            X: =20
+            Y: =340
+            Width: =Parent.Width - 40
+            Height: =90
+            Text: ="➕  Réception / nouveau médicament"
+            OnSelect: =Navigate(EcranReception, ScreenTransition.Cover)
+            Fill: =Color.White
+            Color: =RGBA(31, 122, 77, 1)
+            Size: =17
+            FontWeight: =FontWeight.Bold
+            Visible: =varAdmin
+            BorderColor: =RGBA(31, 122, 77, 1)
+      - btnAccStock:
+          Control: Classic/Button
+          Properties:
+            X: =20
+            Y: =450
+            Width: =Parent.Width - 40
+            Height: =90
+            Text: ="📊  Stock et tableau de bord"
+            OnSelect: =Navigate(EcranStock, ScreenTransition.Cover)
+            Fill: =Color.White
+            Color: =RGBA(31, 122, 77, 1)
+            Size: =17
+            FontWeight: =FontWeight.Bold
+            Visible: =varAdmin
+            BorderColor: =RGBA(31, 122, 77, 1)
+      - lblAccPied:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =Parent.Height - 80
+            Width: =Parent.Width - 40
+            Height: =60
+            Text: |-
+              ="Le cahier papier reste obligatoire : remplissez-le avant de prendre un médicament."
+            Size: =12
+            Color: =RGBA(96, 96, 96, 1)
+            Align: =Align.Center

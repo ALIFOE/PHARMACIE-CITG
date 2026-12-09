@@ -1,0 +1,7 @@
+Mot de passe des onglets proteges 'Stock' et 'Entrees'
+(Gestion_Medicaments_COMPASSION.xlsx)
+
+Mot de passe : VMHItXtMjd
+
+A ne transmettre qu'a la personne responsable du stock. Ne pas mettre ce
+fichier dans le meme dossier partage que le classeur si des visiteurs y ont acces.

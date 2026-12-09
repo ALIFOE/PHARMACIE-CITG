@@ -1,0 +1,364 @@
+Screens:
+  EcranReception:
+    Properties:
+      Fill: =RGBA(244, 246, 245, 1)
+      OnVisible: |-
+        =Refresh('Médicaments');
+        ClearCollect(
+            colReception,
+            {Value: "➕ Nouveau médicament", Id: 0, Dispo: 0, Unite: "", ParPlaquette: 0, ParSachet: 0, ParPaquet: 0}
+        );
+        Collect(
+            colReception,
+            ForAll(
+                Sort('Médicaments', 'Médicament'),
+                {
+                Value: ThisRecord.'Médicament',
+                Id: ThisRecord.ID,
+                Dispo: Coalesce(ThisRecord.'Quantité disponible', 0),
+                Unite: ThisRecord.'Unité de base',
+                ParPlaquette: ThisRecord.'Unités par plaquette',
+                ParSachet: ThisRecord.'Unités par sachet',
+                ParPaquet: ThisRecord.'Unités par paquet'
+            }
+            )
+        );
+        Set(varEnvoiEnCours, false);
+        Reset(txtRecResp); Reset(ddRecMed); Reset(txtRecNom); Reset(txtRecUnite);
+        Reset(txtRecPlaquette); Reset(txtRecSachet); Reset(txtRecPaquet);
+        Reset(ddRecForme); Reset(txtRecQte)
+    Children:
+      - rectRecBandeau:
+          Control: Rectangle
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =90
+            Fill: =RGBA(31, 122, 77, 1)
+      - lblRecTitre:
+          Control: Label
+          Properties:
+            X: =90
+            Y: =15
+            Width: =Parent.Width - 110
+            Height: =60
+            Text: ="➕ Réception de médicaments"
+            Color: =Color.White
+            Size: =20
+            FontWeight: =FontWeight.Bold
+      - btnRecRetour:
+          Control: Classic/Button
+          Properties:
+            X: =15
+            Y: =20
+            Width: =60
+            Height: =50
+            Text: ="←"
+            OnSelect: =Back()
+            Fill: =RGBA(255, 255, 255, 0.15)
+            Color: =Color.White
+            Size: =20
+      - lblRecResp:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =105
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Responsable"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+      - txtRecResp:
+          Control: Classic/TextInput
+          Properties:
+            X: =20
+            Y: =138
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Default: =User().FullName
+      - lblRecMed:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =200
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Médicament reçu"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+      - ddRecMed:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =232
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Items: =colReception
+            Default: =""
+            AllowEmptySelection: =true
+      - lblRecNom:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =295
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Nom du nouveau médicament"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =ddRecMed.Selected.Id = 0
+      - txtRecNom:
+          Control: Classic/TextInput
+          Properties:
+            X: =20
+            Y: =327
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="Ex. Paracétamol 500 mg"
+            Visible: =ddRecMed.Selected.Id = 0
+      - lblRecUnite:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =385
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Unité de base (la plus petite unité comptée)"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =ddRecMed.Selected.Id = 0
+      - txtRecUnite:
+          Control: Classic/TextInput
+          Properties:
+            X: =20
+            Y: =417
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="comprimé, gélule, sachet, flacon…"
+            Visible: =ddRecMed.Selected.Id = 0
+      - lblRecFacteurs:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =475
+            Width: =Parent.Width - 40
+            Height: =35
+            Text: |-
+              ="Unités de base par plaquette / sachet / paquet (vide si non applicable)"
+            Size: =12
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =ddRecMed.Selected.Id = 0
+      - txtRecPlaquette:
+          Control: Classic/TextInput
+          Properties:
+            X: =20 + 0 * (Parent.Width - 60) / 3
+            Y: =515
+            Width: =(Parent.Width - 60) / 3
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="par plaquette"
+            Format: =TextFormat.Number
+            Visible: =ddRecMed.Selected.Id = 0
+      - txtRecSachet:
+          Control: Classic/TextInput
+          Properties:
+            X: =30 + 1 * (Parent.Width - 60) / 3
+            Y: =515
+            Width: =(Parent.Width - 60) / 3
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="par sachet"
+            Format: =TextFormat.Number
+            Visible: =ddRecMed.Selected.Id = 0
+      - txtRecPaquet:
+          Control: Classic/TextInput
+          Properties:
+            X: =40 + 2 * (Parent.Width - 60) / 3
+            Y: =515
+            Width: =(Parent.Width - 60) / 3
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="par paquet"
+            Format: =TextFormat.Number
+            Visible: =ddRecMed.Selected.Id = 0
+      - lblRecFormeQte:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =If(ddRecMed.Selected.Id = 0, 580, 295)
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Forme et quantité reçues"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =!IsBlank(ddRecMed.Selected.Value)
+      - ddRecForme:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =If(ddRecMed.Selected.Id = 0, 612, 327)
+            Width: =Parent.Width - 200
+            Height: =50
+            Size: =15
+            Items: |-
+              =Filter(
+                  Table(
+                      {Value: "Comprimé / unité", F: 1},
+                      {Value: "Plaquette", F: If(ddRecMed.Selected.Id = 0, Value(txtRecPlaquette.Text), ddRecMed.Selected.ParPlaquette)},
+                      {Value: "Sachet", F: If(ddRecMed.Selected.Id = 0, Value(txtRecSachet.Text), ddRecMed.Selected.ParSachet)},
+                      {Value: "Paquet", F: If(ddRecMed.Selected.Id = 0, Value(txtRecPaquet.Text), ddRecMed.Selected.ParPaquet)}
+                  ),
+                  F > 0
+              )
+            Default: ="Comprimé / unité"
+            Visible: =!IsBlank(ddRecMed.Selected.Value)
+      - txtRecQte:
+          Control: Classic/TextInput
+          Properties:
+            X: =Parent.Width - 170
+            Y: =If(ddRecMed.Selected.Id = 0, 612, 327)
+            Width: =150
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="Quantité"
+            Format: =TextFormat.Number
+            Visible: =!IsBlank(ddRecMed.Selected.Value)
+      - lblRecInfo:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =If(ddRecMed.Selected.Id = 0, 670, 385)
+            Width: =Parent.Width - 40
+            Height: =45
+            Size: =12
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =!IsBlank(ddRecMed.Selected.Value)
+            Text: |-
+              =If(
+                  ddRecMed.Selected.Id = 0,
+                  "Le médicament sera ajouté au stock avec cette quantité de départ.",
+                  "Stock actuel : " & ddRecMed.Selected.Dispo & " " & ddRecMed.Selected.Unite &
+                  "   →   après réception : " &
+                  (ddRecMed.Selected.Dispo + Coalesce(Value(txtRecQte.Text), 0) * Coalesce(ddRecForme.Selected.F, 0)) &
+                  " " & ddRecMed.Selected.Unite
+              )
+      - btnRecEnregistrer:
+          Control: Classic/Button
+          Properties:
+            X: =20
+            Y: =If(ddRecMed.Selected.Id = 0, 725, 440)
+            Width: =Parent.Width - 40
+            Height: =65
+            Text: =If(varEnvoiEnCours, "Enregistrement…", "Enregistrer la réception")
+            OnSelect: |-
+              =Set(varEnvoiEnCours, true);
+              With(
+                  {
+                      estNouveau: ddRecMed.Selected.Id = 0,
+                      nomNouveau: Trim(txtRecNom.Text),
+                      qte: Value(txtRecQte.Text),
+                      facteur: Coalesce(ddRecForme.Selected.F, 0)
+                  },
+                  If(
+                      IsBlank(ddRecMed.Selected.Value),
+                      Notify("Choisissez un médicament.", NotificationType.Error),
+                      IsBlank(Trim(txtRecResp.Text)),
+                      Notify("Indiquez le nom du responsable.", NotificationType.Error),
+                      estNouveau && IsBlank(nomNouveau),
+                      Notify("Indiquez le nom du nouveau médicament.", NotificationType.Error),
+                      estNouveau && IsBlank(Trim(txtRecUnite.Text)),
+                      Notify("Indiquez l'unité de base (comprimé, gélule, sachet…).", NotificationType.Error),
+                      estNouveau && !IsBlank(LookUp('Médicaments', 'Médicament' = nomNouveau)),
+                      Notify("« " & nomNouveau & " » existe déjà : choisissez-le dans la liste.", NotificationType.Error),
+                      !estNouveau && Coalesce(qte, 0) <= 0,
+                      Notify("Indiquez une quantité reçue supérieure à 0.", NotificationType.Error),
+                      Coalesce(qte, 0) < 0,
+                      Notify("La quantité ne peut pas être négative.", NotificationType.Error),
+                      IfError(
+                          If(
+                              estNouveau,
+                              // Nouveau médicament : ligne dans Médicaments + quantité de départ dans Entrées
+                              With(
+                                  {
+                                      cree: Patch(
+                                          'Médicaments',
+                                          Defaults('Médicaments'),
+                                          {
+                                              'Médicament': nomNouveau,
+                                              'Unité de base': Trim(txtRecUnite.Text),
+                                              'Unités par plaquette': Value(txtRecPlaquette.Text),
+                                              'Unités par sachet': Value(txtRecSachet.Text),
+                                              'Unités par paquet': Value(txtRecPaquet.Text),
+                                              'Stock initial': 0,
+                                              'Quantité disponible': Coalesce(qte, 0) * facteur
+                                          }
+                                      )
+                                  },
+                                  If(
+                                      Coalesce(qte, 0) > 0,
+                                      Patch(
+                                          'Entrées',
+                                          Defaults('Entrées'),
+                                          {
+                                              'Médicament': cree.'Médicament',
+                                              'ID médicament': cree.ID,
+                                              'Date et heure': Now(),
+                                              Forme: ddRecForme.Selected.Value,
+                                              'Quantité': qte,
+                                              'Quantité (unités de base)': qte * facteur,
+                                              Responsable: Trim(txtRecResp.Text),
+                                              Remarque: "Stock de départ (nouveau médicament)"
+                                          }
+                                      )
+                                  )
+                              ),
+                              // Réapprovisionnement d'un médicament existant
+                              With(
+                                  {med: LookUp('Médicaments', ID = ddRecMed.Selected.Id)},
+                                  Patch(
+                                      'Entrées',
+                                      Defaults('Entrées'),
+                                      {
+                                          'Médicament': med.'Médicament',
+                                          'ID médicament': med.ID,
+                                          'Date et heure': Now(),
+                                          Forme: ddRecForme.Selected.Value,
+                                          'Quantité': qte,
+                                          'Quantité (unités de base)': qte * facteur,
+                                          Responsable: Trim(txtRecResp.Text),
+                                          Remarque: ""
+                                      }
+                                  );
+                                  Patch('Médicaments', med, {'Quantité disponible': Coalesce(med.'Quantité disponible', 0) + qte * facteur})
+                              )
+                          ),
+                          Notify("Erreur lors de l'enregistrement : " & FirstError.Message, NotificationType.Error),
+                          Notify("✅ Réception enregistrée, le stock est mis à jour.", NotificationType.Success);
+                          Back()
+                      )
+                  )
+              );
+              Set(varEnvoiEnCours, false)
+            Fill: =RGBA(31, 122, 77, 1)
+            Color: =Color.White
+            Size: =17
+            FontWeight: =FontWeight.Bold
+            Visible: =!IsBlank(ddRecMed.Selected.Value)
+            DisplayMode: =If(varEnvoiEnCours, DisplayMode.Disabled, DisplayMode.Edit)

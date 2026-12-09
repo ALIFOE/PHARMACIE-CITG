@@ -1,0 +1,223 @@
+Screens:
+  EcranStock:
+    Properties:
+      Fill: =RGBA(244, 246, 245, 1)
+      OnVisible: =Refresh('Médicaments'); Refresh(Demandes)
+    Children:
+      - rectStkBandeau:
+          Control: Rectangle
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =90
+            Fill: =RGBA(31, 122, 77, 1)
+      - lblStkTitre:
+          Control: Label
+          Properties:
+            X: =90
+            Y: =15
+            Width: =Parent.Width - 110
+            Height: =60
+            Text: ="📊 Stock et tableau de bord"
+            Color: =Color.White
+            Size: =20
+            FontWeight: =FontWeight.Bold
+      - btnStkRetour:
+          Control: Classic/Button
+          Properties:
+            X: =15
+            Y: =20
+            Width: =60
+            Height: =50
+            Text: ="←"
+            OnSelect: =Back()
+            Fill: =RGBA(255, 255, 255, 0.15)
+            Color: =Color.White
+            Size: =20
+      - lblStkSuivis:
+          Control: Label
+          Properties:
+            X: =20 + 0 * (Parent.Width - 50) / 2
+            Y: =105
+            Width: =(Parent.Width - 50) / 2
+            Height: =75
+            Text: =CountRows('Médicaments') & Char(10) & "médicaments suivis"
+            Size: =14
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: =Color.White
+            Color: =RGBA(31, 122, 77, 1)
+      - lblStkDispo:
+          Control: Label
+          Properties:
+            X: =30 + 1 * (Parent.Width - 50) / 2
+            Y: =105
+            Width: =(Parent.Width - 50) / 2
+            Height: =75
+            Text: |-
+              =CountRows(Filter('Médicaments', 'Quantité disponible' > 0)) & Char(10) & "disponibles"
+            Size: =14
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: =Color.White
+            Color: =RGBA(31, 122, 77, 1)
+      - lblStkFaible:
+          Control: Label
+          Properties:
+            X: =20 + 0 * (Parent.Width - 50) / 2
+            Y: =190
+            Width: =(Parent.Width - 50) / 2
+            Height: =75
+            Text: |-
+              =CountRows(Filter('Médicaments', 'Quantité disponible' > 0 && 'Quantité disponible' <= 10)) & Char(10) & "stock faible (≤ 10)"
+            Size: =14
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: =Color.White
+            Color: =RGBA(176, 74, 0, 1)
+      - lblStkEpuise:
+          Control: Label
+          Properties:
+            X: =30 + 1 * (Parent.Width - 50) / 2
+            Y: =190
+            Width: =(Parent.Width - 50) / 2
+            Height: =75
+            Text: |-
+              =CountRows(Filter('Médicaments', 'Quantité disponible' <= 0)) & Char(10) & "épuisés ou négatifs"
+            Size: =14
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: =Color.White
+            Color: =RGBA(168, 0, 0, 1)
+      - btnStkRecalculer:
+          Control: Classic/Button
+          Properties:
+            X: =20
+            Y: =280
+            Width: =Parent.Width - 40
+            Height: =45
+            Size: =13
+            Text: ="🔄 Recalculer le stock depuis l'historique"
+            OnSelect: |-
+              =ClearCollect(colRecalcul, 'Médicaments');
+              IfError(
+                  ForAll(
+                      colRecalcul As Med,
+                      Patch(
+                          'Médicaments',
+                          LookUp('Médicaments', ID = Med.ID),
+                          {
+                              'Quantité disponible':
+                                  Coalesce(Med.'Stock initial', 0) +
+                                  Sum(Filter('Entrées', 'ID médicament' = Med.ID), 'Quantité (unités de base)') -
+                                  Sum(Filter(Demandes, 'ID médicament' = Med.ID), 'Quantité (unités de base)')
+                          }
+                      )
+                  ),
+                  Notify("Erreur pendant le recalcul : " & FirstError.Message, NotificationType.Error),
+                  Notify("✅ Stock recalculé à partir de l'historique (Stock initial + Entrées − Demandes).", NotificationType.Success)
+              );
+              Refresh('Médicaments')
+            Fill: =Color.White
+            Color: =RGBA(31, 122, 77, 1)
+            BorderColor: =RGBA(31, 122, 77, 1)
+      - lblStkTitreAlertes:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =335
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="⚠️ À racheter"
+            Size: =15
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(31, 122, 77, 1)
+      - lblStkAlertes:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =368
+            Width: =Parent.Width - 40
+            Height: =200
+            Text: |-
+              =If(
+                  IsEmpty(Filter('Médicaments', 'Quantité disponible' <= 10)),
+                  "Aucune alerte 🎉",
+                  Concat(
+                      Sort(Filter('Médicaments', 'Quantité disponible' <= 10), 'Quantité disponible'),
+                      If('Quantité disponible' < 0, "🔴 ", 'Quantité disponible' = 0, "⛔ ", "🟠 ") &
+                      'Médicament' & " — " & 'Quantité disponible' & " " & 'Unité de base',
+                      Char(10)
+                  )
+              )
+            Size: =12
+            Fill: =Color.White
+            Color: =RGBA(40, 40, 40, 1)
+            VerticalAlign: =VerticalAlign.Top
+            Overflow: =Overflow.Scroll
+            PaddingLeft: =10
+            PaddingTop: =8
+      - lblStkTitreStock:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =578
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="📦 Tout le stock"
+            Size: =15
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(31, 122, 77, 1)
+      - lblStkStock:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =611
+            Width: =Parent.Width - 40
+            Height: =220
+            Text: |-
+              =Concat(
+                  Sort('Médicaments', 'Médicament'),
+                  'Médicament' & " — " & Coalesce('Quantité disponible', 0) & " " & 'Unité de base',
+                  Char(10)
+              )
+            Size: =12
+            Fill: =Color.White
+            Color: =RGBA(40, 40, 40, 1)
+            VerticalAlign: =VerticalAlign.Top
+            Overflow: =Overflow.Scroll
+            PaddingLeft: =10
+            PaddingTop: =8
+      - lblStkTitreDemandes:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =841
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="🕒 Dernières demandes"
+            Size: =15
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(31, 122, 77, 1)
+      - lblStkDemandes:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =874
+            Width: =Parent.Width - 40
+            Height: =240
+            Text: |-
+              =Concat(
+                  FirstN(Sort(Demandes, 'Date et heure', SortOrder.Descending), 20),
+                  Text('Date et heure', "dd/mm hh:mm") & " · " & 'Demandé par' & " · " & 'Médicament' &
+                  " × " & 'Quantité' & " " & Lower(Forme) & If(IsBlank(Remarque), "", "  ⚠️"),
+                  Char(10)
+              )
+            Size: =12
+            Fill: =Color.White
+            Color: =RGBA(40, 40, 40, 1)
+            VerticalAlign: =VerticalAlign.Top
+            Overflow: =Overflow.Scroll
+            PaddingLeft: =10
+            PaddingTop: =8

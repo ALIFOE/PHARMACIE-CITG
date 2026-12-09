@@ -1,0 +1,509 @@
+Screens:
+  EcranDemande:
+    Properties:
+      Fill: =RGBA(244, 246, 245, 1)
+      OnVisible: |-
+        =Refresh('Médicaments');
+        ClearCollect(
+            colDispo,
+            ForAll(
+                Sort(Filter('Médicaments', 'Quantité disponible' > 0), 'Médicament'),
+                {
+                Value: ThisRecord.'Médicament',
+                Id: ThisRecord.ID,
+                Dispo: Coalesce(ThisRecord.'Quantité disponible', 0),
+                Unite: ThisRecord.'Unité de base',
+                ParPlaquette: ThisRecord.'Unités par plaquette',
+                ParSachet: ThisRecord.'Unités par sachet',
+                ParPaquet: ThisRecord.'Unités par paquet'
+            }
+            )
+        );
+        Set(varNbLignes, 1);
+        Set(varEnvoiEnCours, false);
+        Reset(txtDemNom);
+        Reset(ddDemMed1); Reset(ddDemForme1); Reset(txtDemQte1);
+        Reset(ddDemMed2); Reset(ddDemForme2); Reset(txtDemQte2);
+        Reset(ddDemMed3); Reset(ddDemForme3); Reset(txtDemQte3);
+        Reset(ddDemMed4); Reset(ddDemForme4); Reset(txtDemQte4)
+    Children:
+      - rectDemBandeau:
+          Control: Rectangle
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =90
+            Fill: =RGBA(31, 122, 77, 1)
+      - lblDemTitre:
+          Control: Label
+          Properties:
+            X: =90
+            Y: =15
+            Width: =Parent.Width - 110
+            Height: =60
+            Text: ="📋 Demande de médicaments"
+            Color: =Color.White
+            Size: =20
+            FontWeight: =FontWeight.Bold
+      - btnDemRetour:
+          Control: Classic/Button
+          Properties:
+            X: =15
+            Y: =20
+            Width: =60
+            Height: =50
+            Text: ="←"
+            OnSelect: =Back()
+            Fill: =RGBA(255, 255, 255, 0.15)
+            Color: =Color.White
+            Size: =20
+      - lblDemNom:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =105
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Votre nom"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+      - txtDemNom:
+          Control: Classic/TextInput
+          Properties:
+            X: =20
+            Y: =138
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Default: =User().FullName
+      - lblDemMed1:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =200
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Médicament 1"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =varNbLignes >= 1
+      - ddDemMed1:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =232
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Items: =colDispo
+            Default: =""
+            AllowEmptySelection: =true
+            Visible: =varNbLignes >= 1
+      - ddDemForme1:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =290
+            Width: =Parent.Width - 200
+            Height: =50
+            Size: =15
+            Items: |-
+              =Filter(
+                  Table(
+                      {Value: "Comprimé / unité", F: 1},
+                      {Value: "Plaquette", F: ddDemMed1.Selected.ParPlaquette},
+                      {Value: "Sachet", F: ddDemMed1.Selected.ParSachet},
+                      {Value: "Paquet", F: ddDemMed1.Selected.ParPaquet}
+                  ),
+                  F > 0
+              )
+            Default: ="Comprimé / unité"
+            Visible: =varNbLignes >= 1
+      - txtDemQte1:
+          Control: Classic/TextInput
+          Properties:
+            X: =Parent.Width - 170
+            Y: =290
+            Width: =150
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="Quantité"
+            Format: =TextFormat.Number
+            Visible: =varNbLignes >= 1
+      - lblDemInfo1:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =345
+            Width: =Parent.Width - 40
+            Height: =40
+            Size: =12
+            Visible: =varNbLignes >= 1
+            Text: |-
+              =If(
+                  IsBlank(ddDemMed1.Selected.Value),
+                  "",
+                  "Disponible : " & ddDemMed1.Selected.Dispo & " " & ddDemMed1.Selected.Unite &
+                  If(
+                      Coalesce(Value(txtDemQte1.Text), 0) * Coalesce(ddDemForme1.Selected.F, 0) > ddDemMed1.Selected.Dispo,
+                      "   ⚠️ plus que le stock disponible",
+                      ""
+                  )
+              )
+            Color: |-
+              =If(Coalesce(Value(txtDemQte1.Text), 0) * Coalesce(ddDemForme1.Selected.F, 0) > Coalesce(ddDemMed1.Selected.Dispo, 0), RGBA(176, 74, 0, 1), RGBA(96, 96, 96, 1))
+      - lblDemMed2:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =395
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Médicament 2"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =varNbLignes >= 2
+      - ddDemMed2:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =427
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Items: =colDispo
+            Default: =""
+            AllowEmptySelection: =true
+            Visible: =varNbLignes >= 2
+      - ddDemForme2:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =485
+            Width: =Parent.Width - 200
+            Height: =50
+            Size: =15
+            Items: |-
+              =Filter(
+                  Table(
+                      {Value: "Comprimé / unité", F: 1},
+                      {Value: "Plaquette", F: ddDemMed2.Selected.ParPlaquette},
+                      {Value: "Sachet", F: ddDemMed2.Selected.ParSachet},
+                      {Value: "Paquet", F: ddDemMed2.Selected.ParPaquet}
+                  ),
+                  F > 0
+              )
+            Default: ="Comprimé / unité"
+            Visible: =varNbLignes >= 2
+      - txtDemQte2:
+          Control: Classic/TextInput
+          Properties:
+            X: =Parent.Width - 170
+            Y: =485
+            Width: =150
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="Quantité"
+            Format: =TextFormat.Number
+            Visible: =varNbLignes >= 2
+      - lblDemInfo2:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =540
+            Width: =Parent.Width - 40
+            Height: =40
+            Size: =12
+            Visible: =varNbLignes >= 2
+            Text: |-
+              =If(
+                  IsBlank(ddDemMed2.Selected.Value),
+                  "",
+                  "Disponible : " & ddDemMed2.Selected.Dispo & " " & ddDemMed2.Selected.Unite &
+                  If(
+                      Coalesce(Value(txtDemQte2.Text), 0) * Coalesce(ddDemForme2.Selected.F, 0) > ddDemMed2.Selected.Dispo,
+                      "   ⚠️ plus que le stock disponible",
+                      ""
+                  )
+              )
+            Color: |-
+              =If(Coalesce(Value(txtDemQte2.Text), 0) * Coalesce(ddDemForme2.Selected.F, 0) > Coalesce(ddDemMed2.Selected.Dispo, 0), RGBA(176, 74, 0, 1), RGBA(96, 96, 96, 1))
+      - lblDemMed3:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =590
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Médicament 3"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =varNbLignes >= 3
+      - ddDemMed3:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =622
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Items: =colDispo
+            Default: =""
+            AllowEmptySelection: =true
+            Visible: =varNbLignes >= 3
+      - ddDemForme3:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =680
+            Width: =Parent.Width - 200
+            Height: =50
+            Size: =15
+            Items: |-
+              =Filter(
+                  Table(
+                      {Value: "Comprimé / unité", F: 1},
+                      {Value: "Plaquette", F: ddDemMed3.Selected.ParPlaquette},
+                      {Value: "Sachet", F: ddDemMed3.Selected.ParSachet},
+                      {Value: "Paquet", F: ddDemMed3.Selected.ParPaquet}
+                  ),
+                  F > 0
+              )
+            Default: ="Comprimé / unité"
+            Visible: =varNbLignes >= 3
+      - txtDemQte3:
+          Control: Classic/TextInput
+          Properties:
+            X: =Parent.Width - 170
+            Y: =680
+            Width: =150
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="Quantité"
+            Format: =TextFormat.Number
+            Visible: =varNbLignes >= 3
+      - lblDemInfo3:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =735
+            Width: =Parent.Width - 40
+            Height: =40
+            Size: =12
+            Visible: =varNbLignes >= 3
+            Text: |-
+              =If(
+                  IsBlank(ddDemMed3.Selected.Value),
+                  "",
+                  "Disponible : " & ddDemMed3.Selected.Dispo & " " & ddDemMed3.Selected.Unite &
+                  If(
+                      Coalesce(Value(txtDemQte3.Text), 0) * Coalesce(ddDemForme3.Selected.F, 0) > ddDemMed3.Selected.Dispo,
+                      "   ⚠️ plus que le stock disponible",
+                      ""
+                  )
+              )
+            Color: |-
+              =If(Coalesce(Value(txtDemQte3.Text), 0) * Coalesce(ddDemForme3.Selected.F, 0) > Coalesce(ddDemMed3.Selected.Dispo, 0), RGBA(176, 74, 0, 1), RGBA(96, 96, 96, 1))
+      - lblDemMed4:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =785
+            Width: =Parent.Width - 40
+            Height: =30
+            Text: ="Médicament 4"
+            Size: =14
+            FontWeight: =FontWeight.Bold
+            Color: =RGBA(96, 96, 96, 1)
+            Visible: =varNbLignes >= 4
+      - ddDemMed4:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =817
+            Width: =Parent.Width - 40
+            Height: =50
+            Size: =15
+            Items: =colDispo
+            Default: =""
+            AllowEmptySelection: =true
+            Visible: =varNbLignes >= 4
+      - ddDemForme4:
+          Control: Classic/DropDown
+          Properties:
+            X: =20
+            Y: =875
+            Width: =Parent.Width - 200
+            Height: =50
+            Size: =15
+            Items: |-
+              =Filter(
+                  Table(
+                      {Value: "Comprimé / unité", F: 1},
+                      {Value: "Plaquette", F: ddDemMed4.Selected.ParPlaquette},
+                      {Value: "Sachet", F: ddDemMed4.Selected.ParSachet},
+                      {Value: "Paquet", F: ddDemMed4.Selected.ParPaquet}
+                  ),
+                  F > 0
+              )
+            Default: ="Comprimé / unité"
+            Visible: =varNbLignes >= 4
+      - txtDemQte4:
+          Control: Classic/TextInput
+          Properties:
+            X: =Parent.Width - 170
+            Y: =875
+            Width: =150
+            Height: =50
+            Size: =15
+            Default: =""
+            HintText: ="Quantité"
+            Format: =TextFormat.Number
+            Visible: =varNbLignes >= 4
+      - lblDemInfo4:
+          Control: Label
+          Properties:
+            X: =20
+            Y: =930
+            Width: =Parent.Width - 40
+            Height: =40
+            Size: =12
+            Visible: =varNbLignes >= 4
+            Text: |-
+              =If(
+                  IsBlank(ddDemMed4.Selected.Value),
+                  "",
+                  "Disponible : " & ddDemMed4.Selected.Dispo & " " & ddDemMed4.Selected.Unite &
+                  If(
+                      Coalesce(Value(txtDemQte4.Text), 0) * Coalesce(ddDemForme4.Selected.F, 0) > ddDemMed4.Selected.Dispo,
+                      "   ⚠️ plus que le stock disponible",
+                      ""
+                  )
+              )
+            Color: |-
+              =If(Coalesce(Value(txtDemQte4.Text), 0) * Coalesce(ddDemForme4.Selected.F, 0) > Coalesce(ddDemMed4.Selected.Dispo, 0), RGBA(176, 74, 0, 1), RGBA(96, 96, 96, 1))
+      - btnDemAjouter:
+          Control: Classic/Button
+          Properties:
+            X: =20
+            Y: =200 + varNbLignes * 195
+            Width: =(Parent.Width - 60) / 2
+            Height: =50
+            Size: =14
+            Text: ="+ Ajouter un médicament"
+            OnSelect: =Set(varNbLignes, varNbLignes + 1)
+            Visible: =varNbLignes < 4
+            Fill: =Color.White
+            Color: =RGBA(31, 122, 77, 1)
+            BorderColor: =RGBA(31, 122, 77, 1)
+      - btnDemRetirer:
+          Control: Classic/Button
+          Properties:
+            X: =40 + (Parent.Width - 60) / 2
+            Y: =200 + varNbLignes * 195
+            Width: =(Parent.Width - 60) / 2
+            Height: =50
+            Size: =14
+            Text: ="− Retirer le dernier"
+            OnSelect: |-
+              =Switch(varNbLignes, 2, Reset(ddDemMed2); Reset(ddDemForme2); Reset(txtDemQte2), 3, Reset(ddDemMed3); Reset(ddDemForme3); Reset(txtDemQte3), 4, Reset(ddDemMed4); Reset(ddDemForme4); Reset(txtDemQte4));
+              Set(varNbLignes, varNbLignes - 1)
+            Visible: =varNbLignes > 1
+            Fill: =Color.White
+            Color: =RGBA(96, 96, 96, 1)
+            BorderColor: =RGBA(96, 96, 96, 1)
+      - btnDemEnvoyer:
+          Control: Classic/Button
+          Properties:
+            X: =20
+            Y: =200 + varNbLignes * 195 + 65
+            Width: =Parent.Width - 40
+            Height: =65
+            Text: =If(varEnvoiEnCours, "Envoi en cours…", "Envoyer la demande")
+            OnSelect: |-
+              =Set(varEnvoiEnCours, true);
+              Clear(colLignes);
+              If(
+                  varNbLignes >= 1 && !IsBlank(ddDemMed1.Selected.Value),
+                  Collect(colLignes, {Id: ddDemMed1.Selected.Id, Nom: ddDemMed1.Selected.Value, Forme: ddDemForme1.Selected.Value, Facteur: ddDemForme1.Selected.F, Qte: Value(txtDemQte1.Text)})
+              );
+              If(
+                  varNbLignes >= 2 && !IsBlank(ddDemMed2.Selected.Value),
+                  Collect(colLignes, {Id: ddDemMed2.Selected.Id, Nom: ddDemMed2.Selected.Value, Forme: ddDemForme2.Selected.Value, Facteur: ddDemForme2.Selected.F, Qte: Value(txtDemQte2.Text)})
+              );
+              If(
+                  varNbLignes >= 3 && !IsBlank(ddDemMed3.Selected.Value),
+                  Collect(colLignes, {Id: ddDemMed3.Selected.Id, Nom: ddDemMed3.Selected.Value, Forme: ddDemForme3.Selected.Value, Facteur: ddDemForme3.Selected.F, Qte: Value(txtDemQte3.Text)})
+              );
+              If(
+                  varNbLignes >= 4 && !IsBlank(ddDemMed4.Selected.Value),
+                  Collect(colLignes, {Id: ddDemMed4.Selected.Id, Nom: ddDemMed4.Selected.Value, Forme: ddDemForme4.Selected.Value, Facteur: ddDemForme4.Selected.F, Qte: Value(txtDemQte4.Text)})
+              );
+              If(
+                  IsBlank(Trim(txtDemNom.Text)),
+                  Notify("Indiquez votre nom.", NotificationType.Error),
+                  IsEmpty(colLignes),
+                  Notify("Choisissez au moins un médicament.", NotificationType.Error),
+                  !IsEmpty(Filter(colLignes, Coalesce(Qte, 0) <= 0)),
+                  Notify("Indiquez une quantité supérieure à 0 pour chaque médicament.", NotificationType.Error),
+                  Refresh('Médicaments');
+                  IfError(
+                      // Étape 1 - une ligne par médicament dans Demandes, avec une remarque si le stock ne suffit pas
+                      ForAll(
+                          colLignes As Ligne,
+                          With(
+                              {
+                                  med: LookUp('Médicaments', ID = Ligne.Id),
+                                  total: Sum(Filter(colLignes, Id = Ligne.Id), Qte * Facteur)
+                              },
+                              Patch(
+                                  Demandes,
+                                  Defaults(Demandes),
+                                  {
+                                      'Médicament': Ligne.Nom,
+                                      'ID médicament': Ligne.Id,
+                                      'Date et heure': Now(),
+                                      Forme: Ligne.Forme,
+                                      'Quantité': Ligne.Qte,
+                                      'Quantité (unités de base)': Ligne.Qte * Ligne.Facteur,
+                                      'Demandé par': Trim(txtDemNom.Text),
+                                      Remarque: If(
+                                          total > Coalesce(med.'Quantité disponible', 0),
+                                          "⚠️ Stock insuffisant : il restait " & Coalesce(med.'Quantité disponible', 0) & " " & med.'Unité de base',
+                                          ""
+                                      )
+                                  }
+                              )
+                          )
+                      );
+                      // Étape 2 - décompte du stock, une seule fois par médicament même s'il apparaît sur plusieurs lignes
+                      ForAll(
+                          Distinct(colLignes, Id) As Choix,
+                          With(
+                              {fiche: LookUp('Médicaments', ID = Choix.Value)},
+                              Patch(
+                                  'Médicaments',
+                                  fiche,
+                                  {'Quantité disponible': Coalesce(fiche.'Quantité disponible', 0) - Sum(Filter(colLignes, Id = Choix.Value), Qte * Facteur)}
+                              )
+                          )
+                      ),
+                      Notify("Erreur lors de l'enregistrement : " & FirstError.Message, NotificationType.Error),
+                      Notify("✅ Demande enregistrée, le stock est mis à jour. Merci !", NotificationType.Success);
+                      Back()
+                  )
+              );
+              Set(varEnvoiEnCours, false)
+            Fill: =RGBA(31, 122, 77, 1)
+            Color: =Color.White
+            Size: =17
+            FontWeight: =FontWeight.Bold
+            DisplayMode: =If(varEnvoiEnCours, DisplayMode.Disabled, DisplayMode.Edit)
